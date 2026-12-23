@@ -1,0 +1,20 @@
+<!-- Ícone do Robin Bug Browser (Estilo Bug, exclusivo deste app):
+     antenas vermelhas de inseto, olhos azuis em anel (lentes de quem navega) e sorriso vermelho em "D".
+     Canvas 64x64. Renderizado por branding/render-icons.ps1 (Windows .ico, Android, instalador). -->
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="64" Height="64">
+  <!-- antenas -->
+  <Path Data="M25,12 Q23,6 18,4" Stroke="#FF2E45" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+  <Path Data="M39,12 Q41,6 46,4" Stroke="#FF2E45" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+  <Ellipse Canvas.Left="14" Canvas.Top="0.5" Width="7" Height="7" Fill="#FF2E45"/>
+  <Ellipse Canvas.Left="43" Canvas.Top="0.5" Width="7" Height="7" Fill="#FF2E45"/>
+  <!-- moldura -->
+  <Rectangle Canvas.Left="6" Canvas.Top="11" Width="52" Height="50" RadiusX="13" RadiusY="13"
+             Fill="#07090F" Stroke="#FF2E45" StrokeThickness="5"/>
+  <!-- olhos (lentes) -->
+  <Ellipse Canvas.Left="16.5" Canvas.Top="22.5" Width="15" Height="15" Stroke="#3AA8FF" StrokeThickness="4"/>
+  <Ellipse Canvas.Left="32.5" Canvas.Top="22.5" Width="15" Height="15" Stroke="#3AA8FF" StrokeThickness="4"/>
+  <Ellipse Canvas.Left="23" Canvas.Top="29" Width="5" Height="5" Fill="#3AA8FF"/>
+  <Ellipse Canvas.Left="39" Canvas.Top="29" Width="5" Height="5" Fill="#3AA8FF"/>
+  <!-- sorriso em D -->
+  <Path Data="M23,43 L41,43 Q41,54 32,54 Q23,54 23,43 Z" Fill="#FF2E45" Stroke="#FF2E45" StrokeThickness="2.5" StrokeLineJoin="Round"/>
+</Canvas>

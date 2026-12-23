@@ -1,0 +1,163 @@
+<UserControl x:Class="RobinBug.Browser.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:RobinBug.Browser.Views"
+             Background="{StaticResource Bg}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" Margin="24,20,24,24">
+            <TextBlock Style="{StaticResource H1}" Text="Ajustes"/>
+            <TextBlock x:Name="SavedText" Style="{StaticResource MutedText}" Margin="0,4,0,0" Text="As mudanças são salvas automaticamente."/>
+
+            <!-- Radar -->
+            <TextBlock Text="RADAR GAMER" Style="{StaticResource Label}" Margin="0,18,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBox x:Name="Interval" DockPanel.Dock="Right" Style="{StaticResource MonoBox}" LostFocus="Save_Any"/>
+                        <StackPanel>
+                            <TextBlock Text="Intervalo de atualização (minutos)" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+                            <TextBlock Text="Padrão 60. Mínimo 5. O Radar também consulta ao abrir o navegador." Style="{StaticResource MutedText}" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <CheckBox x:Name="Notify" Style="{StaticResource Switch}" Click="Save_Any" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Notificar novos jogos grátis para ficar" FontWeight="SemiBold"/>
+                            <TextBlock Text="Notificação do Windows uma única vez por oferta (mesmo após reiniciar)." Style="{StaticResource MutedText}" FontSize="12"/>
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox x:Name="Upcoming" Style="{StaticResource Switch}" Click="Save_Any" Margin="0,0,0,10">
+                        <TextBlock Text="Mostrar brindes anunciados (Em breve) nos Destaques" FontWeight="SemiBold"/>
+                    </CheckBox>
+                    <CheckBox x:Name="Demo" Style="{StaticResource Switch}" Click="Save_Any">
+                        <StackPanel>
+                            <TextBlock Text="Mostrar dados de demonstração" FontWeight="SemiBold"/>
+                            <TextBlock Text="Cartões fictícios marcados como DEMONSTRAÇÃO, separados das ofertas reais. Nunca geram notificação." Style="{StaticResource MutedText}" FontSize="12"/>
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Bandeja -->
+            <TextBlock Text="SEGUNDO PLANO" Style="{StaticResource Label}" Margin="0,18,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <CheckBox x:Name="Tray" Style="{StaticResource Switch}" Click="Save_Any">
+                    <StackPanel>
+                        <TextBlock Text="Ao fechar, continuar na bandeja" FontWeight="SemiBold"/>
+                        <TextBlock Text="O Radar Gamer segue ativo e avisando. As abas são fechadas para liberar memória (o motor de páginas não fica rodando) e reabertas quando você voltar. Para sair de vez: botão direito no ícone da bandeja → Sair." Style="{StaticResource MutedText}" FontSize="12"/>
+                    </StackPanel>
+                </CheckBox>
+            </Border>
+
+            <!-- Downloads -->
+            <TextBlock Text="DOWNLOADS" Style="{StaticResource Label}" Margin="0,18,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Pasta de destino" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+                    <DockPanel Margin="0,6,0,12">
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Click="PickFolder_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource Icon}" Data="{StaticResource IcFolder}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Escolher…"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBox x:Name="Folder" IsReadOnly="True"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBox x:Name="Concurrent" DockPanel.Dock="Right" Style="{StaticResource MonoBox}" LostFocus="Save_Any"/>
+                        <TextBlock Text="Downloads ao mesmo tempo (1–10)" FontWeight="SemiBold" Foreground="{StaticResource Fg}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBox x:Name="Limit" DockPanel.Dock="Right" Style="{StaticResource MonoBox}" LostFocus="Save_Any"/>
+                        <StackPanel>
+                            <TextBlock Text="Limite de velocidade (KB/s)" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+                            <TextBlock Text="0 = sem limite. Vale para os downloads do gerenciador." Style="{StaticResource MutedText}" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <CheckBox x:Name="GameMode" Style="{StaticResource Switch}" Click="Save_Any" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold"><Run Text="Modo jogo"/></TextBlock>
+                            <TextBlock Text="Segura os downloads do gerenciador no limite abaixo para não pesar na partida online." Style="{StaticResource MutedText}" FontSize="12"/>
+                        </StackPanel>
+                    </CheckBox>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBox x:Name="GameLimit" DockPanel.Dock="Right" Style="{StaticResource MonoBox}" LostFocus="Save_Any"/>
+                        <TextBlock Text="Limite no modo jogo (KB/s)" FontWeight="SemiBold" Foreground="{StaticResource Fg}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <CheckBox x:Name="SiteToManager" Style="{StaticResource Switch}" Click="Save_Any">
+                        <StackPanel>
+                            <TextBlock Text="Enviar downloads dos sites para o gerenciador" FontWeight="SemiBold"/>
+                            <TextBlock Text="Usa os cookies da sessão do site. Se o servidor recusar, o download é refeito pelo fluxo nativo do navegador (pausar/retomar quando o site permitir, sem fila nem limite)." Style="{StaticResource MutedText}" FontSize="12"/>
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Bloqueador -->
+            <TextBlock Text="BLOQUEADOR DE ANÚNCIOS" Style="{StaticResource Label}" Margin="0,18,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox x:Name="AdBlock" Style="{StaticResource Switch}" Click="Save_Any" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Bloquear anúncios e rastreadores em todas as abas" FontWeight="SemiBold"/>
+                            <TextBlock Text="Inclui pop-ups e novas janelas. Para pausar só um site, use o escudo ao lado da barra de endereços." Style="{StaticResource MutedText}" FontSize="12"/>
+                        </StackPanel>
+                    </CheckBox>
+                    <TextBlock x:Name="EngineStats" Style="{StaticResource MutedText}" FontFamily="{StaticResource Mono}" FontSize="12"/>
+                    <ItemsControl x:Name="ListStatus" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Surface2}" CornerRadius="10" Padding="10,8" Margin="0,0,0,6">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource MutedText}" FontSize="12"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button x:Name="UpdateListsBtn" Content="Atualizar listas agora" Click="UpdateLists_Click"/>
+                        <TextBlock x:Name="UpdateListsText" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="Sites com proteção pausada" FontWeight="SemiBold" Foreground="{StaticResource Fg}" Margin="0,14,0,6"/>
+                    <TextBlock x:Name="NoPaused" Text="Nenhum." Style="{StaticResource MutedText}"/>
+                    <ItemsControl x:Name="PausedList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Content="Reativar" Tag="{Binding}" Click="Unpause_Click"/>
+                                    <TextBlock Text="{Binding}" FontFamily="{StaticResource Mono}" Foreground="{StaticResource Fg}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- VPN -->
+            <TextBlock Text="VPN (OPCIONAL)" Style="{StaticResource Label}" Margin="0,18,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="VpnText" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,4,0,0"
+                               Text="Hoje o navegador só detecta (de verdade) se há uma VPN ativa no Windows. Conectar/desconectar por aqui está planejado via integração com um cliente VPN existente — veja docs/VPN.md."/>
+                    <Button Content="Verificar de novo" HorizontalAlignment="Left" Margin="0,10,0,0" Click="Vpn_Click"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Sobre -->
+            <TextBlock Text="SOBRE" Style="{StaticResource Label}" Margin="0,18,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel Orientation="Horizontal">
+                    <v:BugLogo Width="40" Height="40" Margin="0,0,12,0"/>
+                    <StackPanel>
+                        <TextBlock x:Name="AboutName" Style="{StaticResource H2}"/>
+                        <TextBlock x:Name="AboutText" Style="{StaticResource MutedText}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <v:CanaisBlock/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

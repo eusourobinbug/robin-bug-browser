@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>RobinBug.Installer</RootNamespace>
+    <AssemblyName>RobinBugBrowser-Setup</AssemblyName>
+    <Product>Robin Bug Browser — Instalador</Product>
+    <Company>Robin Bug</Company>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>..\..\branding\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- pacote gerado por installer/build-installer.ps1 (navegador publicado + yt-dlp) -->
+    <PayloadZip>$(MSBuildThisFileDirectory)..\..\artifacts\payload.zip</PayloadZip>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RobinBug.Core\RobinBug.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Mesmo tema, logo e bloco "Robin Bug — Canais" do navegador -->
+  <ItemGroup>
+    <Page Include="..\RobinBug.Browser\Themes\BugTheme.xaml" Link="Themes\BugTheme.xaml" />
+    <Page Include="..\RobinBug.Browser\Themes\Icons.xaml" Link="Themes\Icons.xaml" />
+    <Page Include="..\RobinBug.Browser\Views\CanaisBlock.xaml" Link="Views\CanaisBlock.xaml" />
+    <Compile Include="..\RobinBug.Browser\Views\CanaisBlock.xaml.cs" Link="Views\CanaisBlock.xaml.cs" DependentUpon="CanaisBlock.xaml" />
+    <Page Include="..\RobinBug.Browser\Views\BugLogo.xaml" Link="Views\BugLogo.xaml" />
+    <Compile Include="..\RobinBug.Browser\Views\BugLogo.xaml.cs" Link="Views\BugLogo.xaml.cs" DependentUpon="BugLogo.xaml" />
+    <Resource Include="..\RobinBug.Browser\Assets\robin-bug.jpg" Link="Assets\robin-bug.jpg" />
+    <Resource Include="..\..\branding\app.ico" Link="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(PayloadZip)')">
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" />
+  </ItemGroup>
+
+</Project>

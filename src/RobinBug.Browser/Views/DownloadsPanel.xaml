@@ -1,0 +1,84 @@
+<UserControl x:Class="RobinBug.Browser.Views.DownloadsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:RobinBug.Browser">
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="Vis"/>
+    </UserControl.Resources>
+    <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="14,14,14,6">
+                <Grid>
+                    <TextBlock Style="{StaticResource H2}" Text="Downloads"/>
+                    <Button HorizontalAlignment="Right" Style="{StaticResource IconButton}" Width="30" Height="30" Click="Close_Click" ToolTip="Fechar painel">
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IcClose}" Width="14" Height="14"/>
+                    </Button>
+                </Grid>
+                <DockPanel Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Baixar" Margin="6,0,0,0" Click="Add_Click"/>
+                    <TextBox x:Name="UrlBox" ToolTip="Cole um link http(s) para baixar com o gerenciador" KeyDown="UrlBox_KeyDown"/>
+                </DockPanel>
+                <WrapPanel Margin="0,8,0,0">
+                    <ToggleButton x:Name="GameModeBtn" Style="{StaticResource Chip}" Click="GameMode_Click" BorderThickness="1" Margin="0,0,6,6">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Icon}" Data="{StaticResource IcGamepad}" Width="15" Height="15" Margin="0,0,6,0"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
+                            <TextBlock x:Name="GameModeText" Text="Modo jogo"/>
+                        </StackPanel>
+                    </ToggleButton>
+                    <Button Style="{StaticResource SmallButton}" Content="Abrir pasta" Click="OpenFolder_Click" Margin="0,0,6,6"/>
+                    <Button Style="{StaticResource SmallButton}" Content="Limpar concluídos" Click="Clear_Click" Margin="0,0,6,6"/>
+                </WrapPanel>
+                <TextBlock x:Name="LimitText" Style="{StaticResource MutedText}" FontSize="12" FontFamily="{StaticResource Mono}"/>
+            </StackPanel>
+
+            <Grid>
+                <TextBlock x:Name="EmptyText" Text="Nenhum download ainda." Style="{StaticResource MutedText}" Margin="14" VerticalAlignment="Top"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="List" Margin="14,4,14,14">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Surface2}" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding StateLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Blue}" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" Foreground="{StaticResource Fg}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Url}"/>
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Margin="0,8,0,6"/>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding EtaLabel}" FontFamily="{StaticResource Mono}" FontSize="11.5" Foreground="{StaticResource Muted}"/>
+                                            <TextBlock FontFamily="{StaticResource Mono}" FontSize="11.5" Foreground="{StaticResource Muted}">
+                                                <Run Text="{Binding SizeLabel, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding SpeedLabel, Mode=OneWay}" Foreground="{StaticResource Ok}"/>
+                                            </TextBlock>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding ResumeLabel}" FontSize="11.5" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        <TextBlock Text="{Binding Info}" Visibility="{Binding Info, Converter={StaticResource Vis}}" FontSize="11.5" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Error}" Visibility="{Binding Error, Converter={StaticResource Vis}}" FontSize="12" Foreground="{StaticResource Bad}" TextWrapping="Wrap"/>
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <Button Style="{StaticResource SmallButton}" Content="Pausar" Tag="{Binding}" Click="Pause_Click" Margin="0,0,6,0" Visibility="{Binding CanPause, Converter={StaticResource Vis}}"/>
+                                            <Button Style="{StaticResource SmallButton}" Content="Retomar" Tag="{Binding}" Click="Resume_Click" Margin="0,0,6,0" Visibility="{Binding CanResume, Converter={StaticResource Vis}}"/>
+                                            <Button Style="{StaticResource SmallButton}" Content="Cancelar" Tag="{Binding}" Click="Cancel_Click" Margin="0,0,6,0" Visibility="{Binding IsActive, Converter={StaticResource Vis}}"/>
+                                            <Button Style="{StaticResource SmallButton}" ToolTip="Subir prioridade" Tag="{Binding}" Click="PrioUp_Click" Margin="0,0,6,0" Padding="6,0">
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IcUp}" Width="13" Height="13"/>
+                                            </Button>
+                                            <Button Style="{StaticResource SmallButton}" ToolTip="Baixar prioridade" Tag="{Binding}" Click="PrioDown_Click" Margin="0,0,6,0" Padding="6,0">
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IcDown}" Width="13" Height="13"/>
+                                            </Button>
+                                            <TextBlock VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource Muted}" Margin="2,0,8,0">
+                                                <Run Text="Prioridade: "/><Run Text="{Binding Priority, Mode=OneWay}" Foreground="{StaticResource Fg}"/>
+                                            </TextBlock>
+                                            <Button Style="{StaticResource SmallButton}" Content="Abrir" Tag="{Binding}" Click="Open_Click" Margin="0,0,6,0"/>
+                                            <Button Style="{StaticResource SmallButton}" ToolTip="Tirar da lista" Tag="{Binding}" Click="Remove_Click" Padding="6,0">
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IcTrash}" Width="13" Height="13"/>
+                                            </Button>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,140 @@
+<UserControl x:Class="RobinBug.Browser.Views.RadarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:RobinBug.Browser"
+             xmlns:v="clr-namespace:RobinBug.Browser.Views"
+             Background="{StaticResource Bg}">
+    <UserControl.Resources>
+        <local:UrlToImageConverter x:Key="Img"/>
+        <local:BoolToVisibilityConverter x:Key="Vis"/>
+        <local:BoolToVisibilityConverter x:Key="NotVis" Invert="True"/>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="1180" Margin="24,20,24,24">
+
+            <!-- Cabeçalho -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}">
+                        <Run Text="Radar "/><Run Text="Gamer" Foreground="{StaticResource Red}"/>
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource MutedText}" Margin="0,4,0,0"
+                               Text="Jogos normalmente pagos que estão grátis por tempo limitado para resgatar e manter na conta. Consulta Steam, Epic Games Store e GOG na região Brasil. O resgate é feito por você, na loja oficial."/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,4,0,0">
+                    <TextBlock x:Name="NextText" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,12,0" FontFamily="{StaticResource Mono}"/>
+                    <Button x:Name="RefreshBtn" Style="{StaticResource Primary}" Click="Refresh_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Icon}" Data="{StaticResource IcReload}" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="RefreshText" Text="Atualizar agora"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Status por loja -->
+            <ItemsControl x:Name="StoreList" Margin="0,16,0,0">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,10,10">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource H2}"/>
+                                    <Border Style="{StaticResource Badge}" HorizontalAlignment="Right" Margin="0" BorderBrush="{Binding StatusBrush}" Background="{Binding StatusSoft}">
+                                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource BadgeText}" Foreground="{Binding StatusBrush}"/>
+                                    </Border>
+                                </Grid>
+                                <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="{StaticResource Muted}">
+                                    <Run Text="Última consulta bem-sucedida: "/><Run Text="{Binding LastSuccess, Mode=OneWay}" FontFamily="{StaticResource Mono}" Foreground="{StaticResource Fg}"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding ErrorText}" Visibility="{Binding ErrorText, Converter={StaticResource Vis}}" Foreground="{StaticResource Warn}" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding Limitations}" Visibility="{Binding Limitations, Converter={StaticResource Vis}}" Style="{StaticResource MutedText}" FontSize="12" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Filtros -->
+            <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="14" Padding="4" HorizontalAlignment="Left" Margin="0,4,0,0">
+                <WrapPanel>
+                    <RadioButton x:Name="FMain" Style="{StaticResource ChipRadio}" GroupName="f" IsChecked="True" Checked="Filter_Changed" Content="Destaques"/>
+                    <RadioButton x:Name="FKeep" Style="{StaticResource ChipRadio}" GroupName="f" Checked="Filter_Changed" Content="Grátis para ficar"/>
+                    <RadioButton x:Name="FLimited" Style="{StaticResource ChipRadio}" GroupName="f" Checked="Filter_Changed" Content="Tempo limitado"/>
+                    <RadioButton x:Name="FUpcoming" Style="{StaticResource ChipRadio}" GroupName="f" Checked="Filter_Changed" Content="Em breve"/>
+                    <RadioButton x:Name="FForever" Style="{StaticResource ChipRadio}" GroupName="f" Checked="Filter_Changed" Content="Free-to-play"/>
+                </WrapPanel>
+            </Border>
+            <TextBlock x:Name="FilterHint" Style="{StaticResource MutedText}" Margin="2,8,0,0" FontSize="12"/>
+
+            <!-- Ofertas -->
+            <ItemsControl x:Name="OfferList" Margin="0,12,0,0">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,12,12" BorderBrush="{Binding CardBorder}" BorderThickness="{Binding CardBorderThickness}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Height="150" CornerRadius="13,13,0,0" Background="{StaticResource Surface2}" ClipToBounds="True">
+                                    <Grid>
+                                        <TextBlock Text="Sem capa" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                                        <Image Source="{Binding CoverUrl, Converter={StaticResource Img}}" Stretch="UniformToFill"/>
+                                        <Border Visibility="{Binding IsDemo, Converter={StaticResource Vis}}" Background="{StaticResource Warn}" CornerRadius="999" Padding="8,2"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10">
+                                            <TextBlock Text="DEMONSTRAÇÃO" FontSize="11" FontWeight="Bold" Foreground="{StaticResource OnAccent}"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <StackPanel Grid.Row="1" Margin="14,12,14,14">
+                                    <WrapPanel>
+                                        <Border Style="{StaticResource Badge}" BorderBrush="{Binding KindBrush}" Background="{Binding KindSoft}">
+                                            <TextBlock Text="{Binding KindText}" Style="{StaticResource BadgeText}" Foreground="{Binding KindBrush}"/>
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" BorderBrush="{StaticResource Line}" Background="{StaticResource Surface2}">
+                                            <TextBlock Text="{Binding Store}" Style="{StaticResource BadgeText}" Foreground="{StaticResource Fg}"/>
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding PriceText, Converter={StaticResource Vis}}">
+                                        <TextBlock Text="Antes: " Foreground="{StaticResource Muted}" FontSize="13"/>
+                                        <TextBlock Text="{Binding PriceText}" FontFamily="{StaticResource Mono}" FontSize="13" Foreground="{StaticResource Muted}" TextDecorations="Strikethrough"/>
+                                        <TextBlock Text="  Grátis" FontFamily="{StaticResource Mono}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource Ok}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding EndText}" FontFamily="{StaticResource Mono}" FontSize="13" Margin="0,4,0,0" Foreground="{Binding EndBrush}"/>
+                                    <TextBlock Text="{Binding Note}" Style="{StaticResource MutedText}" FontSize="12" Margin="0,6,0,0" Visibility="{Binding Note, Converter={StaticResource Vis}}"/>
+                                    <Button Style="{StaticResource Primary}" Margin="0,12,0,0" Click="OpenStore_Click" Tag="{Binding Url}" IsEnabled="{Binding CanOpen}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Style="{StaticResource Icon}" Data="{StaticResource IcExternal}" Margin="0,0,8,0" Width="16" Height="16"/>
+                                            <TextBlock Text="Abrir na loja oficial"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border x:Name="EmptyBox" Style="{StaticResource Card}" Padding="22" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock x:Name="EmptyTitle" Style="{StaticResource H2}" Text="Nenhuma oferta nesta categoria agora"/>
+                    <TextBlock x:Name="EmptyText" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,14,0,0"
+                       Text="Classificação: “Grátis para ficar” só aparece quando a própria loja confirma que o item fica na conta após o resgate e que ele era pago — preço zero sozinho não basta. Demos, DLCs e ofertas que exigem assinatura ficam fora da lista principal. Datas convertidas para o horário do Windows."/>
+
+            <v:CanaisBlock/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
